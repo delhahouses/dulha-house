@@ -1,0 +1,338 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================
+    // PILLAR 1 & Phase 3: Catch-All Global Safety Net
+    // ============================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ============================================
+    // Core Reuseable Primitives
+    // ============================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Dynamic Admin Check combining Master Admin UID and email verification
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.uid == 'LmrFWVXtFpOOEvNDOIsfpOq6DMF3' || 
+        (request.auth.token.email == 'taliorpro99@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // ============================================
+    // Standalone Validation Blueprints
+    // ============================================
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'name']) 
+        && data.keys().size() <= 5
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 128
+        && (!('desc' in data) || (data.desc is string && data.desc.size() <= 1000))
+        && (!('img' in data) || (data.img is string && data.img.size() <= 2000))
+        && (!('path' in data) || (data.path is string && data.path.size() <= 128));
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'title', 'slug', 'category', 'base_price_pkr', 'fabric', 'embellishment', 'color', 'images', 'sizes_available'])
+        && data.keys().size() <= 17
+        && data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 256
+        && data.slug is string && data.slug.size() <= 128
+        && data.category in ['Sherwani', 'Prince Coat', 'Waistcoat', 'Kurta Shalwar', 'Accessories', 'Pants']
+        && data.base_price_pkr is number && data.base_price_pkr >= 0
+        && (!('discount_price_pkr' in data) || (data.discount_price_pkr is number && data.discount_price_pkr >= 0))
+        && data.fabric is string && data.fabric.size() <= 256
+        && data.embellishment is string && data.embellishment.size() <= 256
+        && (!('cut_style' in data) || (data.cut_style is string && data.cut_style.size() <= 256))
+        && data.color is string && data.color.size() <= 128
+        && (!('inner_suit_details' in data) || (data.inner_suit_details is string && data.inner_suit_details.size() <= 1000))
+        && data.images is list && data.images.size() <= 10 && (data.images.size() == 0 || data.images[0] is string)
+        && data.sizes_available is list && data.sizes_available.size() <= 10 && (data.sizes_available.size() == 0 || data.sizes_available[0] is string)
+        && (!('related_products' in data) || (data.related_products is list))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 10000))
+        && (!('best_selling' in data) || (data.best_selling is bool))
+        && (!('is_new' in data) || (data.is_new is bool));
+    }
+
+    function isValidClientReview(data) {
+      return data.keys().hasAll(['id', 'author', 'location', 'rating', 'text', 'outfitWorn', 'image'])
+        && data.keys().size() <= 8
+        && data.id is string && data.id.size() <= 128
+        && data.author is string && data.author.size() <= 128
+        && data.location is string && data.location.size() <= 128
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.text is string && data.text.size() <= 2000
+        && (!('staffMentioned' in data) || (data.staffMentioned is string && data.staffMentioned.size() <= 128))
+        && data.outfitWorn is string && data.outfitWorn.size() <= 256
+        && data.image is string && data.image.size() <= 2000;
+    }
+
+    function isValidCustomOrder(data) {
+      return data.keys().hasAll(['id', 'type', 'clientName', 'whatsappNumber', 'country', 'status', 'createdAt'])
+        && data.keys().size() <= 36
+        && data.id is string && data.id.size() <= 128
+        && data.type in ['cart_order', 'bespoke_consultation', 'contact_inquiry']
+        && data.clientName is string && data.clientName.size() <= 256
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 64
+        && data.country is string && data.country.size() <= 128
+        && data.status in ['Pending', 'Consulting', 'Pattern Drafted', 'Handcrafted', 'Shipped', 'Completed', 'Canceled', 'New Order', 'Payment Verified', 'Measurement Review', 'Tailoring Started', 'Quality Check', 'Ready For Dispatch', 'Delivered']
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && (!('weddingDate' in data) || (data.weddingDate is string && data.weddingDate.size() <= 64))
+        && (!('categoryInterest' in data) || (data.categoryInterest is string && data.categoryInterest.size() <= 128))
+        && (!('message' in data) || (data.message is string && data.message.size() <= 4000))
+        && (!('cartItems' in data) || (data.cartItems is list))
+        && (!('totalPrice' in data) || (data.totalPrice is number && data.totalPrice >= 0))
+        && (!('currency' in data) || (data.currency is string && data.currency.size() <= 10))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 10000))
+        && (!('customerId' in data) || (data.customerId is string && data.customerId.size() <= 128))
+        && (!('appliedReferralCode' in data) || (data.appliedReferralCode is string && data.appliedReferralCode.size() <= 64))
+        && (!('pointsRedeemed' in data) || (data.pointsRedeemed is number && data.pointsRedeemed >= 0))
+        && (!('walletRefundApplied' in data) || (data.walletRefundApplied is number && data.walletRefundApplied >= 0))
+        && (!('finalPriceAfterDiscounts' in data) || (data.finalPriceAfterDiscounts is number && data.finalPriceAfterDiscounts >= 0))
+        && (!('orderNumber' in data) || (data.orderNumber is string && data.orderNumber.size() <= 128))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 256))
+        && (!('city' in data) || (data.city is string && data.city.size() <= 128))
+        && (!('fullAddress' in data) || (data.fullAddress is string && data.fullAddress.size() <= 2000))
+        && (!('paymentMethod' in data) || (data.paymentMethod is string && data.paymentMethod.size() <= 128))
+        && (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 64))
+        && (!('paymentScreenshot' in data) || (data.paymentScreenshot is string && data.paymentScreenshot.size() <= 500000))
+        && (!('transactionId' in data) || (data.transactionId is string && data.transactionId.size() <= 256))
+        && (!('paymentDate' in data) || (data.paymentDate is string && data.paymentDate.size() <= 128))
+        && (!('courierName' in data) || (data.courierName is string && data.courierName.size() <= 128))
+        && (!('trackingNumber' in data) || (data.trackingNumber is string && data.trackingNumber.size() <= 128))
+        && (!('dispatchDate' in data) || (data.dispatchDate is string && data.dispatchDate.size() <= 128))
+        && (!('paymentStatus' in data) || (data.paymentStatus is string && data.paymentStatus.size() <= 128))
+        && (!('customColor' in data) || (data.customColor is string && data.customColor.size() <= 128))
+        && (!('internalNotes' in data) || (data.internalNotes is string && data.internalNotes.size() <= 10000));
+    }
+
+    function isValidCustomer(data) {
+      return data.keys().hasAll(['id', 'fullName', 'email', 'whatsappNumber', 'points', 'referralCode', 'commissionsEarned', 'createdAt'])
+        && data.keys().size() <= 9
+        && data.id is string && data.id.size() <= 128
+        && data.fullName is string && data.fullName.size() <= 256
+        && data.email is string && data.email.size() <= 256
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 64
+        && data.points is number && data.points >= 0
+        && data.referralCode is string && data.referralCode.size() <= 64
+        && (!('referredByCode' in data) || (data.referredByCode is string && data.referredByCode.size() <= 64))
+        && data.commissionsEarned is number && data.commissionsEarned >= 0
+        && data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidReferralTransaction(data) {
+      return data.keys().hasAll(['id', 'referrerId', 'referredEmail', 'orderId', 'purchaseAmountPkr', 'commissionPkr', 'commissionPercentage', 'createdAt'])
+        && data.keys().size() == 8
+        && data.id is string && data.id.size() <= 128
+        && data.referrerId is string && data.referrerId.size() <= 128
+        && data.referredEmail is string && data.referredEmail.size() <= 256
+        && data.orderId is string && data.orderId.size() <= 128
+        && data.purchaseAmountPkr is number && data.purchaseAmountPkr >= 0
+        && data.commissionPkr is number && data.commissionPkr >= 0
+        && data.commissionPercentage is number && data.commissionPercentage >= 0
+        && data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidPakistaniEvent(data) {
+      return data.keys().hasAll(['id', 'title', 'pakistaniDate', 'description', 'discountCode', 'discountPercentage', 'bannerImage', 'isActive', 'highlightColor'])
+        && data.keys().size() == 9
+        && data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 256
+        && data.pakistaniDate is string && data.pakistaniDate.size() <= 128
+        && data.description is string && data.description.size() <= 4000
+        && data.discountCode is string && data.discountCode.size() <= 64
+        && data.discountPercentage is number && data.discountPercentage >= 0 && data.discountPercentage <= 100
+        && data.bannerImage is string && data.bannerImage.size() <= 2000
+        && data.isActive is bool
+        && data.highlightColor is string && data.highlightColor.size() <= 64;
+    }
+
+    function isValidAppLayout(data) {
+      return data.keys().hasAll(['headerAnnouncement', 'heroSlides', 'homeIntro', 'bespokePage', 'clientDiaryPage', 'contactPage', 'termsOfService', 'privacyPolicy', 'shippingReturns', 'aboutPage', 'brandSensePage'])
+        && data.headerAnnouncement is string && data.headerAnnouncement.size() <= 1000;
+    }
+
+    function isValidAdminSetting(data) {
+      return data.keys().hasAll(['commissionRate'])
+        && data.keys().size() == 1
+        && data.commissionRate is number && data.commissionRate >= 0 && data.commissionRate <= 100;
+    }
+
+    function isValidLuckyDrawEntry(data) {
+      return data.keys().hasAll(['id', 'fullName', 'email', 'whatsappNumber', 'paymentMethod', 'screenshot', 'ticketId', 'paymentStatus', 'drawStatus', 'createdAt'])
+        && data.keys().size() <= 11
+        && data.id is string && data.id.size() <= 128
+        && data.fullName is string && data.fullName.size() <= 256
+        && data.email is string && data.email.size() <= 256
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 64
+        && data.paymentMethod in ['Easypaisa', 'JazzCash']
+        && data.screenshot is string && data.screenshot.size() <= 500000
+        && data.ticketId is string && data.ticketId.size() <= 64
+        && data.paymentStatus in ['Pending', 'Approved', 'Rejected']
+        && data.drawStatus in ['Joined', 'Winner', 'Non-Winner']
+        && data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidLuckyDrawConfig(data) {
+      return data.keys().hasAll(['id', 'prizeTitle', 'prizeDescription', 'prizeImage', 'prizeValuePkr', 'drawDate', 'isActive', 'drawCompleted'])
+        && data.id is string && data.id.size() <= 128
+        && data.prizeTitle is string && data.prizeTitle.size() <= 256
+        && data.prizeDescription is string && data.prizeDescription.size() <= 4000
+        && data.prizeImage is string && data.prizeImage.size() <= 2000
+        && data.prizeValuePkr is number && data.prizeValuePkr >= 0
+        && data.drawDate is string && data.drawDate.size() <= 64
+        && data.isActive is bool
+        && data.drawCompleted is bool;
+    }
+
+
+    // ============================================
+    // Collection Path Enforcements
+    // ============================================
+
+    // 1. Categories Collections
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // 2. Products Catalog Collections
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(productId) && isValidProduct(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // 3. User & Boutique Client Reviews Lookbook
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidId(reviewId) && isValidClientReview(incoming());
+      allow update: if isAdmin() && isValidClientReview(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // 4. Custom Orders Consultation & Delivery Stepper Collections
+    match /orders/{orderId} {
+      // General track ability (Guest and Customer matching references)
+      allow get: if true;
+      
+      // Secured Query Enforcer checking resource bounds O(1) matching Owner or Admin
+      allow list: if isAdmin() || (isSignedIn() && resource.data.customerId == request.auth.uid);
+      
+      // Guest and registered members placing orders safely mapped
+      allow create: if isValidId(orderId) && isValidCustomOrder(incoming());
+      
+      // Tiered Status updates, lock terminal states 'Completed' and 'Canceled'
+      allow update: if isValidCustomOrder(incoming()) && (
+        isAdmin() || (
+          // Invariant: Non-admin can only write if they own the order AND it is not yet completed/canceled
+          isSignedIn() && existing().customerId == request.auth.uid && incoming().customerId == request.auth.uid
+          && !(existing().status in ['Completed', 'Canceled']) 
+          // Limit customer updates specifically to user notes or reference messages
+          && incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'message'])
+        )
+      );
+      
+      allow delete: if isAdmin();
+    }
+
+    // 5. Registered Shopper Profiles Collections
+    match /customers/{customerId} {
+      // Secure read profile: Only Owner or Admin can read profile
+      allow read: if isAdmin() || isOwner(customerId);
+      
+      // Auto register prevents fraud points or commission self-allocations
+      allow create: if isOwner(customerId) && isValidId(customerId) && isValidCustomer(incoming())
+        && incoming().points == 0 
+        && incoming().commissionsEarned == 0;
+        
+      // Tiering profile fields modifications
+      allow update: if isValidCustomer(incoming()) && (
+        isAdmin() || (
+          isOwner(customerId) 
+          && incoming().points == existing().points 
+          && incoming().commissionsEarned == existing().commissionsEarned
+          && incoming().referralCode == existing().referralCode
+          && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'whatsappNumber', 'referredByCode'])
+        )
+      );
+      
+      allow delete: if isAdmin();
+    }
+
+    // 6. Referral Commission Records Collections
+    match /referralTransactions/{transactionId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.referrerId == request.auth.uid);
+      allow create, update: if isAdmin() && isValidId(transactionId) && isValidReferralTransaction(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // 7. Festive Campaigns Marketing Settings
+    match /events/{eventId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(eventId) && isValidPakistaniEvent(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // 8. Dynamic App Layout Copy Configuration
+    match /layout/{layoutId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(layoutId) && isValidAppLayout(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // 9. Master Shop Administration Settings
+    match /settings/{settingId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(settingId) && isValidAdminSetting(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // 10. Lucky Draw Entrants Registries Tables
+    match /luckyDrawEntries/{entryId} {
+      allow get: if true;
+      
+      // Secured Query Enforcer to prevent scraping whole database
+      allow list: if isAdmin() || (isSignedIn() && resource.data.email == request.auth.token.email) || resource.data.paymentStatus == 'Approved';
+      
+      // Public guest registries enforce initial Status values
+      allow create: if isValidId(entryId) && isValidLuckyDrawEntry(incoming())
+        && incoming().paymentStatus == 'Pending'
+        && incoming().drawStatus == 'Joined';
+        
+      // Modifications of winners or approvals restricted to admin only
+      allow update: if isAdmin() && isValidLuckyDrawEntry(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // 11. Lucky Draw Prizes and Active Campaign Setup Configs
+    match /luckyDrawConfig/{configId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(configId) && isValidLuckyDrawConfig(incoming());
+      allow delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,26 @@
+# Siterobots control file for DULHA HOUSE
+User-agent: *
+Allow: /
+Allow: /bespoke
+Allow: /client-diary
+Allow: /contact
+Allow: /about
+Allow: /brand-sense
+Allow: /events
+Allow: /lucky-draw
+Allow: /sherwani
+Allow: /prince-coat
+Allow: /waist-coat
+Allow: /kurta-shalwar
+Allow: /accessories
+Allow: /pants
+Allow: /new-in
+Allow: /product/
+
+# Prevent crawlers from consuming resources on administrative interfaces or secure accounts
+Disallow: /admin/
+Disallow: /account/
+Disallow: /admin
+Disallow: /account
+
+Sitemap: https://dulhahouse.com/sitemap.xml

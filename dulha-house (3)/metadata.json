@@ -1,0 +1,6 @@
+{
+  "name": "Dulha House",
+  "description": "Premium High-End Traditional Men's Groom Wear - Royal Sherwanis, Prince Coats & Custom Tailoring",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,266 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Sherwanis, waistcoats, and Prince coats crafted by Dulha House",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "slug": { "type": "string" },
+        "category": { "type": "string", "enum": ["Sherwani", "Prince Coat", "Waistcoat", "Kurta Shalwar", "Accessories", "Pants"] },
+        "base_price_pkr": { "type": "integer" },
+        "discount_price_pkr": { "type": "integer" },
+        "fabric": { "type": "string" },
+        "embellishment": { "type": "string" },
+        "cut_style": { "type": "string" },
+        "color": { "type": "string" },
+        "inner_suit_details": { "type": "string" },
+        "images": { "type": "array" },
+        "sizes_available": { "type": "array" },
+        "related_products": { "type": "array" },
+        "description": { "type": "string" },
+        "best_selling": { "type": "boolean" },
+        "is_new": { "type": "boolean" }
+      },
+      "required": ["id", "title", "slug", "category", "base_price_pkr", "fabric", "embellishment", "color", "images", "sizes_available"]
+    },
+    "ClientReview": {
+      "title": "ClientReview",
+      "description": "Client feedback and boutique style reviews left by groom collective members",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "author": { "type": "string" },
+        "location": { "type": "string" },
+        "rating": { "type": "integer" },
+        "text": { "type": "string" },
+        "isEdited": { "type": "boolean" },
+        "isDeleted": { "type": "boolean" },
+        "staffMentioned": { "type": "string" },
+        "outfitWorn": { "type": "string" },
+        "image": { "type": "string" }
+      },
+      "required": ["id", "author", "location", "rating", "text", "outfitWorn", "image"]
+    },
+    "CustomOrder": {
+      "title": "CustomOrder",
+      "description": "Bespoke, cart or contact orders placed by customers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["cart_order", "bespoke_consultation", "contact_inquiry"] },
+        "clientName": { "type": "string" },
+        "whatsappNumber": { "type": "string" },
+        "country": { "type": "string" },
+        "weddingDate": { "type": "string" },
+        "categoryInterest": { "type": "string" },
+        "message": { "type": "string" },
+        "cartItems": { "type": "array" },
+        "totalPrice": { "type": "integer" },
+        "currency": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "Consulting", "Pattern Drafted", "Handcrafted", "Shipped", "Completed", "Canceled", "New Order", "Payment Verified", "Measurement Review", "Tailoring Started", "Quality Check", "Ready For Dispatch", "Delivered"] },
+        "createdAt": { "type": "string" },
+        "notes": { "type": "string" },
+        "customerId": { "type": "string" },
+        "appliedReferralCode": { "type": "string" },
+        "pointsRedeemed": { "type": "integer" },
+        "walletRefundApplied": { "type": "integer" },
+        "finalPriceAfterDiscounts": { "type": "integer" },
+        "orderNumber": { "type": "string" },
+        "email": { "type": "string" },
+        "city": { "type": "string" },
+        "fullAddress": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "paymentScreenshot": { "type": "string" },
+        "transactionId": { "type": "string" },
+        "paymentDate": { "type": "string" },
+        "courierName": { "type": "string" },
+        "trackingNumber": { "type": "string" },
+        "dispatchDate": { "type": "string" },
+        "paymentStatus": { "type": "string" },
+        "customColor": { "type": "string" },
+        "internalNotes": { "type": "string" }
+      },
+      "required": ["id", "type", "clientName", "whatsappNumber", "country", "status", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Registered shop members tracked for referral commissions & loyalty points",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "whatsappNumber": { "type": "string" },
+        "points": { "type": "integer" },
+        "referralCode": { "type": "string" },
+        "referredByCode": { "type": "string" },
+        "commissionsEarned": { "type": "integer" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "fullName", "email", "whatsappNumber", "points", "referralCode", "commissionsEarned", "createdAt"]
+    },
+    "ReferralTransaction": {
+      "title": "ReferralTransaction",
+      "description": "Transactions logging commission allocation",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "referrerId": { "type": "string" },
+        "referredEmail": { "type": "string" },
+        "orderId": { "type": "string" },
+        "purchaseAmountPkr": { "type": "integer" },
+        "commissionPkr": { "type": "integer" },
+        "commissionPercentage": { "type": "integer" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "referrerId", "referredEmail", "orderId", "purchaseAmountPkr", "commissionPkr", "commissionPercentage", "createdAt"]
+    },
+    "PakistaniEvent": {
+      "title": "PakistaniEvent",
+      "description": "Pakistani calendar events and festive marketing campaign settings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "pakistaniDate": { "type": "string" },
+        "description": { "type": "string" },
+        "discountCode": { "type": "string" },
+        "discountPercentage": { "type": "integer" },
+        "bannerImage": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "highlightColor": { "type": "string" }
+      },
+      "required": ["id", "title", "pakistaniDate", "description", "discountCode", "discountPercentage", "bannerImage", "isActive", "highlightColor"]
+    },
+    "AppLayout": {
+      "title": "AppLayout",
+      "description": "Dynamic homepage slide text, headings, policies and text customisations",
+      "type": "object",
+      "properties": {
+        "headerAnnouncement": { "type": "string" },
+        "heroSlides": { "type": "array" },
+        "homeIntro": { "type": "object" },
+        "bespokePage": { "type": "object" },
+        "clientDiaryPage": { "type": "object" },
+        "contactPage": { "type": "object" },
+        "termsOfService": { "type": "string" },
+        "privacyPolicy": { "type": "string" },
+        "shippingReturns": { "type": "string" },
+        "aboutPage": { "type": "object" },
+        "brandSensePage": { "type": "object" },
+        "instagramLooks": { "type": "array" }
+      },
+      "required": ["headerAnnouncement", "heroSlides", "homeIntro", "bespokePage", "clientDiaryPage", "contactPage", "termsOfService", "privacyPolicy", "shippingReturns", "aboutPage", "brandSensePage"]
+    },
+    "AdminSetting": {
+      "title": "AdminSetting",
+      "description": "General configuration parameters such as current global commissions percentage",
+      "type": "object",
+      "properties": {
+        "commissionRate": { "type": "integer" }
+      },
+      "required": ["commissionRate"]
+    },
+    "GroomCategory": {
+      "title": "GroomCategory",
+      "description": "Premium Groom categories and departments configured by the shop",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "desc": { "type": "string" },
+        "img": { "type": "string" },
+        "path": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    },
+    "LuckyDrawEntry": {
+      "title": "LuckyDrawEntry",
+      "description": "A payment verified ticket entry for Rs. 100 lucky draw",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "whatsappNumber": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "screenshot": { "type": "string" },
+        "ticketId": { "type": "string" },
+        "paymentStatus": { "type": "string" },
+        "drawStatus": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "fullName", "email", "whatsappNumber", "paymentMethod", "screenshot", "ticketId", "paymentStatus", "drawStatus", "createdAt"]
+    },
+    "LuckyDrawConfig": {
+      "title": "LuckyDrawConfig",
+      "description": "Global active or previous lucky draw configs, prizes, and selected winner",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "prizeTitle": { "type": "string" },
+        "prizeDescription": { "type": "string" },
+        "prizeImage": { "type": "string" },
+        "prizeValuePkr": { "type": "integer" },
+        "drawDate": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "winnerTicketId": { "type": "string" },
+        "winnerName": { "type": "string" },
+        "winnerEmail": { "type": "string" },
+        "winnerWhatsapp": { "type": "string" },
+        "drawCompleted": { "type": "boolean" },
+        "drawCompletedAt": { "type": "string" }
+      },
+      "required": ["id", "prizeTitle", "prizeDescription", "prizeImage", "prizeValuePkr", "drawDate", "isActive", "drawCompleted"]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": "GroomCategory",
+      "description": "Shop categories dynamic collection"
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Product directory available details"
+    },
+    "/reviews/{reviewId}": {
+      "schema": "ClientReview",
+      "description": "Boutique lookbook and client reviews"
+    },
+    "/orders/{orderId}": {
+      "schema": "CustomOrder",
+      "description": "Custom consultations & catalog orders log"
+    },
+    "/customers/{customerId}": {
+      "schema": "Customer",
+      "description": "Registered shoppers database"
+    },
+    "/referralTransactions/{transactionId}": {
+      "schema": "ReferralTransaction",
+      "description": "Referral commission records registry"
+    },
+    "/events/{eventId}": {
+      "schema": "PakistaniEvent",
+      "description": "Islamic/National calendar sales events registry"
+    },
+    "/layout/{layoutId}": {
+      "schema": "AppLayout",
+      "description": "Atelier layout copy parameters"
+    },
+    "/settings/{settingId}": {
+      "schema": "AdminSetting",
+      "description": "Admin settings variables state"
+    },
+    "/luckyDrawEntries/{entryId}": {
+      "schema": "LuckyDrawEntry",
+      "description": "Lucky draw entries and tickets table"
+    },
+    "/luckyDrawConfig/{configId}": {
+      "schema": "LuckyDrawConfig",
+      "description": "Lucky draw core configurator state"
+    }
+  }
+}
